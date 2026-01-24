@@ -83,7 +83,7 @@ export async function verifyCosignSignature(
         '--bundle',
         bundlePath,
         '--certificate-identity-regexp',
-        '.*@meigma\\.com$',
+        'https://github.com/meigma/blob-cli/.*',
         '--certificate-oidc-issuer',
         'https://token.actions.githubusercontent.com',
         checksumsPath
