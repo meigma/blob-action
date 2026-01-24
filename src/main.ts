@@ -1,0 +1,114 @@
+import * as core from '@actions/core'
+
+import { installBlobCLI } from './installer'
+import { runPush } from './operations/push'
+import { runPull } from './operations/pull'
+import { runVerify } from './operations/verify'
+import { runInspectWithOutputs } from './operations/inspect'
+
+type ActionType = 'push' | 'pull' | 'verify' | 'inspect' | 'install-only'
+
+function parseMultiline(input: string): string[] {
+  if (!input) {
+    return []
+  }
+
+  return input
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+}
+
+function parseAnnotations(input: string): string[] {
+  return parseMultiline(input).filter((line) => line.includes('='))
+}
+
+export async function run(): Promise<void> {
+  try {
+    // Get inputs
+    const versionInput = core.getInput('version') || 'latest'
+    const verifyChecksum = core.getBooleanInput('verify-checksum')
+    const action = (core.getInput('action') || 'install-only') as ActionType
+    const ref = core.getInput('ref')
+    const path = core.getInput('path') || '.'
+    const sign = core.getBooleanInput('sign')
+    const compression = core.getInput('compression') || 'zstd'
+    const annotationsInput = core.getInput('annotations')
+    const policyInput = core.getInput('policy')
+    const policyRego = core.getInput('policy-rego')
+    const noDefaultPolicy = core.getBooleanInput('no-default-policy')
+
+    // Parse policy files (supports multiple)
+    const policyFiles = parseMultiline(policyInput)
+
+    // Validate required inputs for specific actions
+    if (action !== 'install-only' && !ref) {
+      throw new Error(`Input 'ref' is required for action '${action}'`)
+    }
+
+    // Install blob CLI
+    core.startGroup('Installing blob CLI')
+    const { version } = await installBlobCLI(versionInput, verifyChecksum)
+    core.setOutput('version', version)
+    core.endGroup()
+
+    // Execute requested operation
+    switch (action) {
+      case 'push':
+        core.startGroup('Pushing archive')
+        await runPush({
+          ref,
+          path,
+          sign,
+          compression,
+          annotations: parseAnnotations(annotationsInput)
+        })
+        core.endGroup()
+        break
+
+      case 'pull':
+        core.startGroup('Pulling archive')
+        await runPull({
+          ref,
+          path,
+          policyFiles,
+          policyRego,
+          noDefaultPolicy
+        })
+        core.endGroup()
+        break
+
+      case 'verify':
+        core.startGroup('Verifying archive')
+        await runVerify({
+          ref,
+          policyFiles,
+          policyRego,
+          noDefaultPolicy
+        })
+        core.endGroup()
+        break
+
+      case 'inspect':
+        core.startGroup('Inspecting archive')
+        await runInspectWithOutputs({
+          ref
+        })
+        core.endGroup()
+        break
+
+      case 'install-only':
+        core.info('blob CLI installed successfully')
+        break
+
+      default:
+        throw new Error(`Unknown action: ${action}`)
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      core.setFailed(error.message)
+    } else {
+      core.setFailed(String(error))
+    }
+  }
+}
