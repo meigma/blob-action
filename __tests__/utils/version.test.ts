@@ -5,8 +5,8 @@ import { resolveVersion, getDownloadUrl } from '../../src/utils/version'
 // Mock @actions/http-client
 vi.mock('@actions/http-client', () => {
   return {
-    HttpClient: vi.fn().mockImplementation(() => ({
-      getJson: vi.fn().mockResolvedValue({
+    HttpClient: class {
+      getJson = vi.fn().mockResolvedValue({
         statusCode: 200,
         result: {
           tag_name: 'v1.5.0',
@@ -14,7 +14,7 @@ vi.mock('@actions/http-client', () => {
           prerelease: false
         }
       })
-    }))
+    }
   }
 })
 
