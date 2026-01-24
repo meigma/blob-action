@@ -34,6 +34,7 @@ export async function runInspect(options: InspectOptions): Promise<InspectResult
 
   const exitCode = await exec.exec('blob', args, {
     silent: true,
+    ignoreReturnCode: true,
     listeners: {
       stdout: (data: Buffer) => {
         stdout += data.toString()
@@ -45,7 +46,9 @@ export async function runInspect(options: InspectOptions): Promise<InspectResult
   })
 
   if (exitCode !== 0) {
-    core.error(stderr)
+    if (stderr) {
+      core.error(stderr)
+    }
     throw new Error(`blob inspect failed with exit code ${exitCode}`)
   }
 

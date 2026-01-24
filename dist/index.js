@@ -30150,6 +30150,7 @@ async function runInspect(options) {
     let stderr = '';
     const exitCode = await execExports.exec('blob', args, {
         silent: true,
+        ignoreReturnCode: true,
         listeners: {
             stdout: (data) => {
                 stdout += data.toString();
@@ -30160,7 +30161,9 @@ async function runInspect(options) {
         }
     });
     if (exitCode !== 0) {
-        coreExports.error(stderr);
+        if (stderr) {
+            coreExports.error(stderr);
+        }
         throw new Error(`blob inspect failed with exit code ${exitCode}`);
     }
     // Parse the JSON output
@@ -30218,10 +30221,8 @@ async function runPush(options) {
     args.push(options.ref, options.path);
     coreExports.info(`Pushing ${options.path} to ${options.ref}`);
     coreExports.debug(`blob ${args.join(' ')}`);
-    const exitCode = await execExports.exec('blob', args);
-    if (exitCode !== 0) {
-        throw new Error(`blob push failed with exit code ${exitCode}`);
-    }
+    // exec.exec throws on non-zero exit codes with descriptive error
+    await execExports.exec('blob', args);
     // Get the digest by inspecting the pushed image
     const inspectResult = await runInspect({ ref: options.ref });
     coreExports.setOutput('digest', inspectResult.digest);
@@ -30258,10 +30259,8 @@ async function runPull(options) {
     }
     coreExports.info(`Pulling ${options.ref} to ${options.path}`);
     coreExports.debug(`blob ${args.join(' ')}`);
-    const exitCode = await execExports.exec('blob', args);
-    if (exitCode !== 0) {
-        throw new Error(`blob pull failed with exit code ${exitCode}`);
-    }
+    // exec.exec throws on non-zero exit codes with descriptive error
+    await execExports.exec('blob', args);
     coreExports.info(`Successfully pulled ${options.ref}`);
 }
 
@@ -30288,10 +30287,8 @@ async function runVerify(options) {
     args.push(options.ref);
     coreExports.info(`Verifying ${options.ref}`);
     coreExports.debug(`blob ${args.join(' ')}`);
-    const exitCode = await execExports.exec('blob', args);
-    if (exitCode !== 0) {
-        throw new Error(`blob verify failed with exit code ${exitCode}`);
-    }
+    // exec.exec throws on non-zero exit codes with descriptive error
+    await execExports.exec('blob', args);
     coreExports.info(`Successfully verified ${options.ref}`);
 }
 
@@ -30305,7 +30302,17 @@ function parseMultiline(input) {
         .filter((line) => line.length > 0);
 }
 function parseAnnotations(input) {
-    return parseMultiline(input).filter((line) => line.includes('='));
+    const lines = parseMultiline(input);
+    const valid = [];
+    for (const line of lines) {
+        if (line.includes('=')) {
+            valid.push(line);
+        }
+        else {
+            coreExports.warning(`Ignoring malformed annotation (missing '='): ${line}`);
+        }
+    }
+    return valid;
 }
 async function run() {
     try {

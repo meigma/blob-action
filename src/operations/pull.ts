@@ -42,11 +42,8 @@ export async function runPull(options: PullOptions): Promise<void> {
   core.info(`Pulling ${options.ref} to ${options.path}`)
   core.debug(`blob ${args.join(' ')}`)
 
-  const exitCode = await exec.exec('blob', args)
-
-  if (exitCode !== 0) {
-    throw new Error(`blob pull failed with exit code ${exitCode}`)
-  }
+  // exec.exec throws on non-zero exit codes with descriptive error
+  await exec.exec('blob', args)
 
   core.info(`Successfully pulled ${options.ref}`)
 }

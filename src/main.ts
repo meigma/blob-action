@@ -20,7 +20,18 @@ function parseMultiline(input: string): string[] {
 }
 
 function parseAnnotations(input: string): string[] {
-  return parseMultiline(input).filter((line) => line.includes('='))
+  const lines = parseMultiline(input)
+  const valid: string[] = []
+
+  for (const line of lines) {
+    if (line.includes('=')) {
+      valid.push(line)
+    } else {
+      core.warning(`Ignoring malformed annotation (missing '='): ${line}`)
+    }
+  }
+
+  return valid
 }
 
 export async function run(): Promise<void> {

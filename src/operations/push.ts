@@ -42,11 +42,8 @@ export async function runPush(options: PushOptions): Promise<PushResult> {
   core.info(`Pushing ${options.path} to ${options.ref}`)
   core.debug(`blob ${args.join(' ')}`)
 
-  const exitCode = await exec.exec('blob', args)
-
-  if (exitCode !== 0) {
-    throw new Error(`blob push failed with exit code ${exitCode}`)
-  }
+  // exec.exec throws on non-zero exit codes with descriptive error
+  await exec.exec('blob', args)
 
   // Get the digest by inspecting the pushed image
   const inspectResult = await runInspect({ ref: options.ref })

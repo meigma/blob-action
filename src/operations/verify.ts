@@ -37,11 +37,8 @@ export async function runVerify(options: VerifyOptions): Promise<void> {
   core.info(`Verifying ${options.ref}`)
   core.debug(`blob ${args.join(' ')}`)
 
-  const exitCode = await exec.exec('blob', args)
-
-  if (exitCode !== 0) {
-    throw new Error(`blob verify failed with exit code ${exitCode}`)
-  }
+  // exec.exec throws on non-zero exit codes with descriptive error
+  await exec.exec('blob', args)
 
   core.info(`Successfully verified ${options.ref}`)
 }
