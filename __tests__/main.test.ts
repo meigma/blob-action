@@ -57,6 +57,7 @@ describe('main', () => {
     // Default mock values
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'install-only',
         path: '.',
@@ -77,7 +78,7 @@ describe('main', () => {
   it('installs blob CLI for install-only action', async () => {
     await run()
 
-    expect(installBlobCLI).toHaveBeenCalledWith('latest', true)
+    expect(installBlobCLI).toHaveBeenCalledWith('latest', true, 'test-token')
     expect(core.setOutput).toHaveBeenCalledWith('version', 'v1.0.0')
     expect(runPush).not.toHaveBeenCalled()
   })
@@ -85,6 +86,7 @@ describe('main', () => {
   it('runs push operation', async () => {
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'push',
         ref: 'ghcr.io/org/repo:latest',
@@ -109,6 +111,7 @@ describe('main', () => {
   it('runs pull operation', async () => {
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'pull',
         ref: 'ghcr.io/org/repo:latest',
@@ -133,6 +136,7 @@ describe('main', () => {
   it('runs verify operation', async () => {
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'verify',
         ref: 'ghcr.io/org/repo:latest',
@@ -154,6 +158,7 @@ describe('main', () => {
   it('runs inspect operation', async () => {
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'inspect',
         ref: 'ghcr.io/org/repo:latest'
@@ -171,6 +176,7 @@ describe('main', () => {
   it('fails when ref is missing for push action', async () => {
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'push',
         path: './dist'
@@ -188,6 +194,7 @@ describe('main', () => {
   it('fails for unknown action', async () => {
     vi.mocked(core.getInput).mockImplementation((name: string) => {
       const inputs: Record<string, string> = {
+        'github-token': 'test-token',
         version: 'latest',
         action: 'unknown',
         ref: 'ghcr.io/org/repo:latest'

@@ -26,6 +26,7 @@ function parseAnnotations(input: string): string[] {
 export async function run(): Promise<void> {
   try {
     // Get inputs
+    const githubToken = core.getInput('github-token')
     const versionInput = core.getInput('version') || 'latest'
     const verifyChecksum = core.getBooleanInput('verify-checksum')
     const action = (core.getInput('action') || 'install-only') as ActionType
@@ -48,7 +49,11 @@ export async function run(): Promise<void> {
 
     // Install blob CLI
     core.startGroup('Installing blob CLI')
-    const { version } = await installBlobCLI(versionInput, verifyChecksum)
+    const { version } = await installBlobCLI(
+      versionInput,
+      verifyChecksum,
+      githubToken
+    )
     core.setOutput('version', version)
     core.endGroup()
 

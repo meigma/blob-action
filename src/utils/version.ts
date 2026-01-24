@@ -14,9 +14,12 @@ interface GitHubRelease {
 /**
  * Resolve 'latest' to an actual version number, or validate the provided version
  */
-export async function resolveVersion(version: string): Promise<string> {
+export async function resolveVersion(
+  version: string,
+  githubToken?: string
+): Promise<string> {
   if (version === 'latest') {
-    return await getLatestVersion()
+    return await getLatestVersion(githubToken)
   }
 
   // Ensure version has 'v' prefix for consistency
@@ -26,11 +29,17 @@ export async function resolveVersion(version: string): Promise<string> {
 /**
  * Fetch the latest release version from GitHub
  */
-async function getLatestVersion(): Promise<string> {
+async function getLatestVersion(githubToken?: string): Promise<string> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json'
+  }
+
+  if (githubToken) {
+    headers['Authorization'] = `token ${githubToken}`
+  }
+
   const client = new HttpClient('blob-action', [], {
-    headers: {
-      Accept: 'application/vnd.github.v3+json'
-    }
+    headers
   })
 
   const url = `${GITHUB_API_URL}/repos/${OWNER}/${REPO}/releases/latest`

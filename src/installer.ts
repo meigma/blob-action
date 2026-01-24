@@ -19,10 +19,11 @@ export interface InstallResult {
  */
 export async function installBlobCLI(
   versionInput: string,
-  verifyChecksumEnabled: boolean
+  verifyChecksumEnabled: boolean,
+  githubToken?: string
 ): Promise<InstallResult> {
   // Resolve version (handle 'latest')
-  const version = await resolveVersion(versionInput)
+  const version = await resolveVersion(versionInput, githubToken)
   core.info(`Installing blob CLI version ${version}`)
 
   // Check cache first

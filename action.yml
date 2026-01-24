@@ -7,6 +7,10 @@ branding:
   color: 'blue'
 
 inputs:
+  github-token:
+    description: 'GitHub token for API requests (avoids rate limits)'
+    required: false
+    default: ${{ github.token }}
   version:
     description: 'Blob CLI version to install'
     required: false

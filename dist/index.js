@@ -29913,9 +29913,9 @@ const REPO = 'blob-cli';
 /**
  * Resolve 'latest' to an actual version number, or validate the provided version
  */
-async function resolveVersion(version) {
+async function resolveVersion(version, githubToken) {
     if (version === 'latest') {
-        return await getLatestVersion();
+        return await getLatestVersion(githubToken);
     }
     // Ensure version has 'v' prefix for consistency
     return version.startsWith('v') ? version : `v${version}`;
@@ -29923,11 +29923,15 @@ async function resolveVersion(version) {
 /**
  * Fetch the latest release version from GitHub
  */
-async function getLatestVersion() {
+async function getLatestVersion(githubToken) {
+    const headers = {
+        Accept: 'application/vnd.github.v3+json'
+    };
+    if (githubToken) {
+        headers['Authorization'] = `token ${githubToken}`;
+    }
     const client = new libExports.HttpClient('blob-action', [], {
-        headers: {
-            Accept: 'application/vnd.github.v3+json'
-        }
+        headers
     });
     const url = `${GITHUB_API_URL}/repos/${OWNER}/${REPO}/releases/latest`;
     coreExports.debug(`Fetching latest version from ${url}`);
@@ -30036,9 +30040,9 @@ const TOOL_NAME = 'blob';
 /**
  * Install the blob CLI, using cache if available
  */
-async function installBlobCLI(versionInput, verifyChecksumEnabled) {
+async function installBlobCLI(versionInput, verifyChecksumEnabled, githubToken) {
     // Resolve version (handle 'latest')
-    const version = await resolveVersion(versionInput);
+    const version = await resolveVersion(versionInput, githubToken);
     coreExports.info(`Installing blob CLI version ${version}`);
     // Check cache first
     const cachedPath = toolCacheExports.find(TOOL_NAME, version.replace(/^v/, ''));
@@ -30308,6 +30312,7 @@ function parseAnnotations(input) {
 async function run() {
     try {
         // Get inputs
+        const githubToken = coreExports.getInput('github-token');
         const versionInput = coreExports.getInput('version') || 'latest';
         const verifyChecksum = coreExports.getBooleanInput('verify-checksum');
         const action = (coreExports.getInput('action') || 'install-only');
@@ -30327,7 +30332,7 @@ async function run() {
         }
         // Install blob CLI
         coreExports.startGroup('Installing blob CLI');
-        const { version } = await installBlobCLI(versionInput, verifyChecksum);
+        const { version } = await installBlobCLI(versionInput, verifyChecksum, githubToken);
         coreExports.setOutput('version', version);
         coreExports.endGroup();
         // Execute requested operation
