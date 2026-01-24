@@ -13,15 +13,11 @@ export interface InspectResult {
 
 interface InspectOutput {
   digest?: string
-  manifest?: {
-    digest?: string
+  files?: number
+  size?: {
+    compressed?: number
+    uncompressed?: number
   }
-  layers?: Array<{
-    size?: number
-  }>
-  files?: Array<unknown>
-  fileCount?: number
-  totalSize?: number
 }
 
 /**
@@ -63,12 +59,9 @@ export async function runInspect(options: InspectOptions): Promise<InspectResult
   }
 
   // Extract relevant fields
-  const digest = output.digest || output.manifest?.digest || ''
-  const fileCount = output.fileCount || output.files?.length || 0
-  const totalSize =
-    output.totalSize ||
-    output.layers?.reduce((sum, layer) => sum + (layer.size || 0), 0) ||
-    0
+  const digest = output.digest || ''
+  const fileCount = output.files || 0
+  const totalSize = output.size?.uncompressed || output.size?.compressed || 0
 
   const result: InspectResult = {
     digest,

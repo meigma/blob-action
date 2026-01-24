@@ -30173,11 +30173,9 @@ async function runInspect(options) {
         throw new Error(`Failed to parse inspect output: ${error}`);
     }
     // Extract relevant fields
-    const digest = output.digest || output.manifest?.digest || '';
-    const fileCount = output.fileCount || output.files?.length || 0;
-    const totalSize = output.totalSize ||
-        output.layers?.reduce((sum, layer) => sum + (layer.size || 0), 0) ||
-        0;
+    const digest = output.digest || '';
+    const fileCount = output.files || 0;
+    const totalSize = output.size?.uncompressed || output.size?.compressed || 0;
     const result = {
         digest,
         fileCount,
