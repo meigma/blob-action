@@ -49,11 +49,7 @@ export async function run(): Promise<void> {
 
     // Install blob CLI
     core.startGroup('Installing blob CLI')
-    const { version } = await installBlobCLI(
-      versionInput,
-      verifyChecksum,
-      githubToken
-    )
+    const { version } = await installBlobCLI(versionInput, verifyChecksum, githubToken)
     core.setOutput('version', version)
     core.endGroup()
 
