@@ -49,7 +49,7 @@ describe('version utils', () => {
       const url = getDownloadUrl('v1.2.3', 'blob_1.2.3_linux_amd64.tar.gz')
 
       expect(url).toBe(
-        'https://github.com/meigma/blob/releases/download/v1.2.3/blob_1.2.3_linux_amd64.tar.gz'
+        'https://github.com/meigma/blob-cli/releases/download/v1.2.3/blob_1.2.3_linux_amd64.tar.gz'
       )
     })
 
@@ -57,7 +57,7 @@ describe('version utils', () => {
       const url = getDownloadUrl('1.2.3', 'blob_1.2.3_linux_amd64.tar.gz')
 
       expect(url).toBe(
-        'https://github.com/meigma/blob/releases/download/v1.2.3/blob_1.2.3_linux_amd64.tar.gz'
+        'https://github.com/meigma/blob-cli/releases/download/v1.2.3/blob_1.2.3_linux_amd64.tar.gz'
       )
     })
 
@@ -65,7 +65,7 @@ describe('version utils', () => {
       const url = getDownloadUrl('v1.0.0', 'checksums.txt')
 
       expect(url).toBe(
-        'https://github.com/meigma/blob/releases/download/v1.0.0/checksums.txt'
+        'https://github.com/meigma/blob-cli/releases/download/v1.0.0/checksums.txt'
       )
     })
   })
