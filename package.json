@@ -2,7 +2,6 @@
   "name": "blob-action",
   "version": "1.0.0",
   "description": "GitHub Action to install and use the blob CLI for OCI artifact management",
-  "type": "module",
   "main": "dist/index.js",
   "scripts": {
     "build": "rollup -c rollup.config.ts --configPlugin typescript",
