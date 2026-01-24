@@ -1,0 +1,67 @@
+name: 'Blob Action'
+description: 'Install and use the blob CLI for OCI artifact management with signing and attestation support'
+author: 'meigma'
+
+branding:
+  icon: 'package'
+  color: 'blue'
+
+inputs:
+  github-token:
+    description: 'GitHub token for API requests (avoids rate limits)'
+    required: false
+    default: ${{ github.token }}
+  version:
+    description: 'Blob CLI version to install'
+    required: false
+    default: 'latest'
+  verify-checksum:
+    description: 'Verify checksums.txt signature with Cosign'
+    required: false
+    default: 'true'
+  action:
+    description: 'Operation to perform: push, pull, verify, inspect, install-only'
+    required: false
+    default: 'install-only'
+  ref:
+    description: 'OCI reference (e.g., ghcr.io/org/repo:tag)'
+    required: false
+  path:
+    description: 'Source directory (push) or destination (pull)'
+    required: false
+    default: '.'
+  sign:
+    description: 'Sign manifest with Sigstore keyless signing'
+    required: false
+    default: 'false'
+  compression:
+    description: 'Compression type: zstd, none'
+    required: false
+    default: 'zstd'
+  annotations:
+    description: 'Manifest annotations (multiline key=value)'
+    required: false
+  policy:
+    description: 'Policy files for verification (multiline, one per line)'
+    required: false
+  policy-rego:
+    description: 'Path to OPA Rego policy file'
+    required: false
+  no-default-policy:
+    description: 'Skip policies from config file'
+    required: false
+    default: 'false'
+
+outputs:
+  digest:
+    description: 'Manifest digest after push (sha256:...)'
+  version:
+    description: 'Installed blob CLI version'
+  file-count:
+    description: 'Number of files in archive'
+  total-size:
+    description: 'Total archive size in bytes'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
