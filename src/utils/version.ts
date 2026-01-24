@@ -3,7 +3,7 @@ import { HttpClient } from '@actions/http-client'
 
 const GITHUB_API_URL = 'https://api.github.com'
 const OWNER = 'meigma'
-const REPO = 'blob'
+const REPO = 'blob-cli'
 
 interface GitHubRelease {
   tag_name: string

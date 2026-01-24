@@ -29909,7 +29909,7 @@ var libExports = requireLib();
 
 const GITHUB_API_URL = 'https://api.github.com';
 const OWNER = 'meigma';
-const REPO = 'blob';
+const REPO = 'blob-cli';
 /**
  * Resolve 'latest' to an actual version number, or validate the provided version
  */
