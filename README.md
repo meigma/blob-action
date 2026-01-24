@@ -1,6 +1,17 @@
 # Blob Action
 
-GitHub Action to install and use the `blob` CLI for OCI artifact management with signing and attestation support.
+[![CI](https://github.com/meigma/blob-action/actions/workflows/ci.yml/badge.svg)](https://github.com/meigma/blob-action/actions/workflows/ci.yml)
+
+GitHub Action to install and use the [blob](https://github.com/meigma/blob) CLI for OCI artifact management with signing and attestation support.
+
+## Table of Contents
+
+- [Features](#features)
+- [Usage](#usage)
+- [Inputs](#inputs)
+- [Outputs](#outputs)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Features
 
@@ -9,7 +20,7 @@ GitHub Action to install and use the `blob` CLI for OCI artifact management with
 - Pull blob archives from OCI registries
 - Verify archive signatures and policies
 - Inspect archive metadata
-- Sigstore keyless signing support
+- Sigstore keyless signing
 - Cosign verification of CLI downloads
 
 ## Usage
@@ -18,10 +29,9 @@ GitHub Action to install and use the `blob` CLI for OCI artifact management with
 
 ```yaml
 - name: Install blob CLI
-  uses: meigma/blob-action@v1
+  uses: meigma/blob-action@v0
   with:
     action: install-only
-    version: latest
 ```
 
 ### Push with Signing
@@ -29,9 +39,11 @@ GitHub Action to install and use the `blob` CLI for OCI artifact management with
 ```yaml
 permissions:
   packages: write
-  id-token: write  # For Sigstore keyless signing
+  id-token: write  # Required for Sigstore keyless signing
 
 steps:
+  - uses: actions/checkout@v4
+
   - uses: docker/login-action@v3
     with:
       registry: ghcr.io
@@ -40,7 +52,7 @@ steps:
 
   - name: Push archive
     id: push
-    uses: meigma/blob-action@v1
+    uses: meigma/blob-action@v0
     with:
       action: push
       ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
@@ -62,7 +74,7 @@ steps:
 
 ```yaml
 - name: Pull and verify
-  uses: meigma/blob-action@v1
+  uses: meigma/blob-action@v0
   with:
     action: pull
     ref: ghcr.io/org/repo@sha256:abc123...
@@ -75,13 +87,11 @@ steps:
 Create a policy file (e.g., `.github/policies/production.yaml`):
 
 ```yaml
-# Verify Sigstore signature from GitHub Actions
 signature:
   keyless:
     issuer: https://token.actions.githubusercontent.com
     identity: https://github.com/myorg/myrepo/.github/workflows/release.yml@refs/heads/main
 
-# Verify SLSA provenance attestation
 provenance:
   slsa:
     repository: myorg/myrepo
@@ -92,7 +102,7 @@ Then verify the archive:
 
 ```yaml
 - name: Verify archive
-  uses: meigma/blob-action@v1
+  uses: meigma/blob-action@v0
   with:
     action: verify
     ref: ghcr.io/org/repo@sha256:abc123...
@@ -104,7 +114,7 @@ Then verify the archive:
 ```yaml
 - name: Inspect archive
   id: inspect
-  uses: meigma/blob-action@v1
+  uses: meigma/blob-action@v0
   with:
     action: inspect
     ref: ghcr.io/org/repo:latest
@@ -120,32 +130,34 @@ Then verify the archive:
 
 | Input | Description | Default |
 |-------|-------------|---------|
-| `version` | Blob CLI version to install | `latest` |
-| `verify-checksum` | Verify checksums.txt signature with Cosign | `true` |
 | `action` | Operation: `push`, `pull`, `verify`, `inspect`, `install-only` | `install-only` |
+| `version` | Blob CLI version to install | `latest` |
 | `ref` | OCI reference (e.g., `ghcr.io/org/repo:tag`) | - |
 | `path` | Source directory (push) or destination (pull) | `.` |
 | `sign` | Sign manifest with Sigstore keyless signing | `false` |
 | `compression` | Compression type: `zstd`, `none` | `zstd` |
-| `annotations` | Manifest annotations (multiline key=value) | - |
-| `policy` | Policy files for verification (multiline, one per line) | - |
+| `annotations` | Manifest annotations (multiline `key=value`) | - |
+| `policy` | Policy files for verification (one per line) | - |
 | `policy-rego` | Path to OPA Rego policy file | - |
 | `no-default-policy` | Skip policies from config file | `false` |
+| `verify-checksum` | Verify CLI checksum signature with Cosign | `true` |
+| `github-token` | GitHub token for API requests (avoids rate limits) | `${{ github.token }}` |
 
 ## Outputs
 
 | Output | Description |
 |--------|-------------|
-| `digest` | Manifest digest after push (sha256:...) |
+| `digest` | Manifest digest (sha256:...) |
 | `version` | Installed blob CLI version |
 | `file-count` | Number of files in archive |
 | `total-size` | Total archive size in bytes |
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
+
+For security issues, see [SECURITY.md](SECURITY.md).
+
 ## License
 
-This project is dual-licensed under either:
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT License ([LICENSE-MIT](LICENSE-MIT))
-
-at your option.
+Dual-licensed under [Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT) at your option.
