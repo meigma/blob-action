@@ -126,6 +126,29 @@ Then verify the archive:
     echo "Size: ${{ steps.inspect.outputs.total-size }}"
 ```
 
+### Custom Configuration
+
+Configure the blob CLI with default policies, cache settings, and other options:
+
+```yaml
+- name: Pull with custom config
+  uses: meigma/blob-action@v0
+  with:
+    action: pull
+    ref: ghcr.io/org/repo:latest
+    config: |
+      cache:
+        enabled: true
+        ref_ttl: 10m
+      policies:
+        - match: ghcr\.io/myorg/.*
+          policy:
+            signature:
+              keyless:
+                issuer: https://token.actions.githubusercontent.com
+                identity: https://github.com/myorg/*
+```
+
 ## Inputs
 
 | Input | Description | Default |
@@ -140,6 +163,8 @@ Then verify the archive:
 | `policy` | Policy files for verification (one per line) | - |
 | `policy-rego` | Path to OPA Rego policy file | - |
 | `no-default-policy` | Skip policies from config file | `false` |
+| `skip-cache` | Bypass registry caches for this operation | `false` |
+| `config` | Blob CLI configuration file contents (YAML format) | - |
 | `verify-checksum` | Verify CLI checksum signature with Cosign | `true` |
 | `github-token` | GitHub token for API requests (avoids rate limits) | `${{ github.token }}` |
 

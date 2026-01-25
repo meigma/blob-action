@@ -3,7 +3,7 @@
 var require$$0 = require('os');
 var require$$0$1 = require('crypto');
 var fs = require('fs');
-var require$$1$4 = require('path');
+var path = require('path');
 var require$$2 = require('http');
 var require$$3 = require('https');
 var require$$0$4 = require('net');
@@ -50,7 +50,7 @@ function _interopNamespaceDefault(e) {
 var require$$0__namespace = /*#__PURE__*/_interopNamespaceDefault(require$$0);
 var require$$0__namespace$1 = /*#__PURE__*/_interopNamespaceDefault(require$$0$1);
 var fs__namespace = /*#__PURE__*/_interopNamespaceDefault(fs);
-var require$$1__namespace = /*#__PURE__*/_interopNamespaceDefault(require$$1$4);
+var path__namespace = /*#__PURE__*/_interopNamespaceDefault(path);
 
 var commonjsGlobal = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : typeof global !== 'undefined' ? global : typeof self !== 'undefined' ? self : {};
 
@@ -25666,7 +25666,7 @@ function requirePathUtils () {
 	pathUtils.toPosixPath = toPosixPath;
 	pathUtils.toWin32Path = toWin32Path;
 	pathUtils.toPlatformPath = toPlatformPath;
-	const path = __importStar(require$$1$4);
+	const path$1 = __importStar(path);
 	/**
 	 * toPosixPath converts the given path to the posix form. On Windows, \\ will be
 	 * replaced with /.
@@ -25696,7 +25696,7 @@ function requirePathUtils () {
 	 * @return string The platform-specific path.
 	 */
 	function toPlatformPath(pth) {
-	    return pth.replace(/[/\\]/g, path.sep);
+	    return pth.replace(/[/\\]/g, path$1.sep);
 	}
 	
 	return pathUtils;
@@ -25770,7 +25770,7 @@ function requireIoUtil () {
 		exports$1.tryGetExecutablePath = tryGetExecutablePath;
 		exports$1.getCmdPath = getCmdPath;
 		const fs$1 = __importStar(fs);
-		const path = __importStar(require$$1$4);
+		const path$1 = __importStar(path);
 		_a = fs$1.promises
 		// export const {open} = 'fs'
 		, exports$1.chmod = _a.chmod, exports$1.copyFile = _a.copyFile, exports$1.lstat = _a.lstat, exports$1.mkdir = _a.mkdir, exports$1.open = _a.open, exports$1.readdir = _a.readdir, exports$1.rename = _a.rename, exports$1.rm = _a.rm, exports$1.rmdir = _a.rmdir, exports$1.stat = _a.stat, exports$1.symlink = _a.symlink, exports$1.unlink = _a.unlink;
@@ -25858,7 +25858,7 @@ function requireIoUtil () {
 		        if (stats && stats.isFile()) {
 		            if (exports$1.IS_WINDOWS) {
 		                // on Windows, test for valid extension
-		                const upperExt = path.extname(filePath).toUpperCase();
+		                const upperExt = path$1.extname(filePath).toUpperCase();
 		                if (extensions.some(validExt => validExt.toUpperCase() === upperExt)) {
 		                    return filePath;
 		                }
@@ -25887,11 +25887,11 @@ function requireIoUtil () {
 		                if (exports$1.IS_WINDOWS) {
 		                    // preserve the case of the actual file (since an extension was appended)
 		                    try {
-		                        const directory = path.dirname(filePath);
-		                        const upperName = path.basename(filePath).toUpperCase();
+		                        const directory = path$1.dirname(filePath);
+		                        const upperName = path$1.basename(filePath).toUpperCase();
 		                        for (const actualName of yield (0, exports$1.readdir)(directory)) {
 		                            if (upperName === actualName.toUpperCase()) {
-		                                filePath = path.join(directory, actualName);
+		                                filePath = path$1.join(directory, actualName);
 		                                break;
 		                            }
 		                        }
@@ -26000,7 +26000,7 @@ function requireIo () {
 	io.which = which;
 	io.findInPath = findInPath;
 	const assert_1 = require$$0$3;
-	const path = __importStar(require$$1$4);
+	const path$1 = __importStar(path);
 	const ioUtil = __importStar(requireIoUtil());
 	/**
 	 * Copies a file or folder.
@@ -26020,7 +26020,7 @@ function requireIo () {
 	        }
 	        // If dest is an existing directory, should copy inside.
 	        const newDest = destStat && destStat.isDirectory() && copySourceDirectory
-	            ? path.join(dest, path.basename(source))
+	            ? path$1.join(dest, path$1.basename(source))
 	            : dest;
 	        if (!(yield ioUtil.exists(source))) {
 	            throw new Error(`no such file or directory: ${source}`);
@@ -26035,7 +26035,7 @@ function requireIo () {
 	            }
 	        }
 	        else {
-	            if (path.relative(source, newDest) === '') {
+	            if (path$1.relative(source, newDest) === '') {
 	                // a file cannot be copied to itself
 	                throw new Error(`'${newDest}' and '${source}' are the same file`);
 	            }
@@ -26056,7 +26056,7 @@ function requireIo () {
 	            let destExists = true;
 	            if (yield ioUtil.isDirectory(dest)) {
 	                // If dest is directory copy src into dest
-	                dest = path.join(dest, path.basename(source));
+	                dest = path$1.join(dest, path$1.basename(source));
 	                destExists = yield ioUtil.exists(dest);
 	            }
 	            if (destExists) {
@@ -26068,7 +26068,7 @@ function requireIo () {
 	                }
 	            }
 	        }
-	        yield mkdirP(path.dirname(dest));
+	        yield mkdirP(path$1.dirname(dest));
 	        yield ioUtil.rename(source, dest);
 	    });
 	}
@@ -26159,7 +26159,7 @@ function requireIo () {
 	        // build the list of extensions to try
 	        const extensions = [];
 	        if (ioUtil.IS_WINDOWS && process.env['PATHEXT']) {
-	            for (const extension of process.env['PATHEXT'].split(path.delimiter)) {
+	            for (const extension of process.env['PATHEXT'].split(path$1.delimiter)) {
 	                if (extension) {
 	                    extensions.push(extension);
 	                }
@@ -26174,7 +26174,7 @@ function requireIo () {
 	            return [];
 	        }
 	        // if any path separators, return empty
-	        if (tool.includes(path.sep)) {
+	        if (tool.includes(path$1.sep)) {
 	            return [];
 	        }
 	        // build the list of directories
@@ -26185,7 +26185,7 @@ function requireIo () {
 	        // across platforms.
 	        const directories = [];
 	        if (process.env.PATH) {
-	            for (const p of process.env.PATH.split(path.delimiter)) {
+	            for (const p of process.env.PATH.split(path$1.delimiter)) {
 	                if (p) {
 	                    directories.push(p);
 	                }
@@ -26194,7 +26194,7 @@ function requireIo () {
 	        // find all matches
 	        const matches = [];
 	        for (const directory of directories) {
-	            const filePath = yield ioUtil.tryGetExecutablePath(path.join(directory, tool), extensions);
+	            const filePath = yield ioUtil.tryGetExecutablePath(path$1.join(directory, tool), extensions);
 	            if (filePath) {
 	                matches.push(filePath);
 	            }
@@ -26317,7 +26317,7 @@ function requireToolrunner () {
 	const os = __importStar(require$$0);
 	const events = __importStar(require$$4);
 	const child = __importStar(require$$2$2);
-	const path = __importStar(require$$1$4);
+	const path$1 = __importStar(path);
 	const io = __importStar(requireIo());
 	const ioUtil = __importStar(requireIoUtil());
 	const timers_1 = require$$6$1;
@@ -26666,7 +26666,7 @@ function requireToolrunner () {
 	                (this.toolPath.includes('/') ||
 	                    (IS_WINDOWS && this.toolPath.includes('\\')))) {
 	                // prefer options.cwd if it is specified, however options.cwd may also need to be rooted
-	                this.toolPath = path.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
+	                this.toolPath = path$1.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
 	            }
 	            // if the tool is only a file name, then resolve it from the PATH
 	            // otherwise verify it exists (add extension on Windows if necessary)
@@ -27207,7 +27207,7 @@ function requireCore () {
 		const file_command_1 = requireFileCommand();
 		const utils_1 = requireUtils$1();
 		const os = __importStar(require$$0);
-		const path = __importStar(require$$1$4);
+		const path$1 = __importStar(path);
 		const oidc_utils_1 = requireOidcUtils();
 		/**
 		 * The code to exit an action
@@ -27285,7 +27285,7 @@ function requireCore () {
 		    else {
 		        (0, command_1.issueCommand)('add-path', {}, inputPath);
 		    }
-		    process.env['PATH'] = `${inputPath}${path.delimiter}${process.env['PATH']}`;
+		    process.env['PATH'] = `${inputPath}${path$1.delimiter}${process.env['PATH']}`;
 		}
 		/**
 		 * Gets the value of an input.
@@ -29504,7 +29504,7 @@ function requireToolCache () {
 	const fs$1 = __importStar(fs);
 	const mm = __importStar(requireManifest());
 	const os = __importStar(require$$0);
-	const path = __importStar(require$$1$4);
+	const path$1 = __importStar(path);
 	const httpm = __importStar(requireLib());
 	const semver = __importStar(requireSemver());
 	const stream = __importStar(require$$0$5);
@@ -29534,8 +29534,8 @@ function requireToolCache () {
 	 */
 	function downloadTool(url, dest, auth, headers) {
 	    return __awaiter(this, void 0, void 0, function* () {
-	        dest = dest || path.join(_getTempDirectory(), crypto.randomUUID());
-	        yield io.mkdirP(path.dirname(dest));
+	        dest = dest || path$1.join(_getTempDirectory(), crypto.randomUUID());
+	        yield io.mkdirP(path$1.dirname(dest));
 	        core.debug(`Downloading ${url}`);
 	        core.debug(`Destination ${dest}`);
 	        const maxAttempts = 3;
@@ -29647,7 +29647,7 @@ function requireToolCache () {
 	            }
 	        }
 	        else {
-	            const escapedScript = path
+	            const escapedScript = path$1
 	                .join(__dirname, '..', 'scripts', 'Invoke-7zdec.ps1')
 	                .replace(/'/g, "''")
 	                .replace(/"|\n|\r/g, ''); // double-up single quotes, remove double quotes and newlines
@@ -29871,7 +29871,7 @@ function requireToolCache () {
 	        // copy each child item. do not move. move can fail on Windows
 	        // due to anti-virus software having an open handle on a file.
 	        for (const itemName of fs$1.readdirSync(sourceDir)) {
-	            const s = path.join(sourceDir, itemName);
+	            const s = path$1.join(sourceDir, itemName);
 	            yield io.cp(s, destPath, { recursive: true });
 	        }
 	        // write .complete
@@ -29902,7 +29902,7 @@ function requireToolCache () {
 	        const destFolder = yield _createToolPath(tool, version, arch);
 	        // copy instead of move. move can fail on Windows due to
 	        // anti-virus software having an open handle on a file.
-	        const destPath = path.join(destFolder, targetFile);
+	        const destPath = path$1.join(destFolder, targetFile);
 	        core.debug(`destination file ${destPath}`);
 	        yield io.cp(sourceFile, destPath);
 	        // write .complete
@@ -29935,7 +29935,7 @@ function requireToolCache () {
 	    let toolPath = '';
 	    if (versionSpec) {
 	        versionSpec = semver.clean(versionSpec) || '';
-	        const cachePath = path.join(_getCacheDirectory(), toolName, versionSpec, arch);
+	        const cachePath = path$1.join(_getCacheDirectory(), toolName, versionSpec, arch);
 	        core.debug(`checking cache: ${cachePath}`);
 	        if (fs$1.existsSync(cachePath) && fs$1.existsSync(`${cachePath}.complete`)) {
 	            core.debug(`Found tool in cache ${toolName} ${versionSpec} ${arch}`);
@@ -29956,12 +29956,12 @@ function requireToolCache () {
 	function findAllVersions(toolName, arch) {
 	    const versions = [];
 	    arch = arch || os.arch();
-	    const toolPath = path.join(_getCacheDirectory(), toolName);
+	    const toolPath = path$1.join(_getCacheDirectory(), toolName);
 	    if (fs$1.existsSync(toolPath)) {
 	        const children = fs$1.readdirSync(toolPath);
 	        for (const child of children) {
 	            if (isExplicitVersion(child)) {
-	                const fullPath = path.join(toolPath, child, arch || '');
+	                const fullPath = path$1.join(toolPath, child, arch || '');
 	                if (fs$1.existsSync(fullPath) && fs$1.existsSync(`${fullPath}.complete`)) {
 	                    versions.push(child);
 	                }
@@ -30017,7 +30017,7 @@ function requireToolCache () {
 	    return __awaiter(this, void 0, void 0, function* () {
 	        if (!dest) {
 	            // create a temp dir
-	            dest = path.join(_getTempDirectory(), crypto.randomUUID());
+	            dest = path$1.join(_getTempDirectory(), crypto.randomUUID());
 	        }
 	        yield io.mkdirP(dest);
 	        return dest;
@@ -30025,7 +30025,7 @@ function requireToolCache () {
 	}
 	function _createToolPath(tool, version, arch) {
 	    return __awaiter(this, void 0, void 0, function* () {
-	        const folderPath = path.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch || '');
+	        const folderPath = path$1.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch || '');
 	        core.debug(`destination ${folderPath}`);
 	        const markerPath = `${folderPath}.complete`;
 	        yield io.rmRF(folderPath);
@@ -30035,7 +30035,7 @@ function requireToolCache () {
 	    });
 	}
 	function _completeToolPath(tool, version, arch) {
-	    const folderPath = path.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch || '');
+	    const folderPath = path$1.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch || '');
 	    const markerPath = `${folderPath}.complete`;
 	    fs$1.writeFileSync(markerPath, '');
 	    core.debug('finished caching tool');
@@ -30357,7 +30357,7 @@ async function downloadAndInstall(version, verifyChecksumEnabled) {
     coreExports.debug(`Extracted to ${extractedPath}`);
     // Find the binary in the extracted directory
     const binaryName = getBinaryName();
-    const binaryPath = require$$1__namespace.join(extractedPath, binaryName);
+    const binaryPath = path__namespace.join(extractedPath, binaryName);
     if (!fs__namespace.existsSync(binaryPath)) {
         throw new Error(`Binary not found at ${binaryPath}`);
     }
@@ -30406,7 +30406,7 @@ async function verifyDownload(version, archivePath, assetName) {
 async function addToPath(toolDir) {
     coreExports.addPath(toolDir);
     const binaryName = getBinaryName();
-    const binaryPath = require$$1__namespace.join(toolDir, binaryName);
+    const binaryPath = path__namespace.join(toolDir, binaryName);
     coreExports.info(`Added ${toolDir} to PATH`);
     coreExports.debug(`Binary path: ${binaryPath}`);
     return binaryPath;
@@ -30416,7 +30416,12 @@ async function addToPath(toolDir) {
  * Inspect a blob archive and return metadata
  */
 async function runInspect(options) {
-    const args = ['inspect', '--output', 'json', options.ref];
+    const args = ['inspect', '--output', 'json'];
+    // Add skip-cache flag
+    if (options.skipCache) {
+        args.push('--skip-cache');
+    }
+    args.push(options.ref);
     coreExports.info(`Inspecting ${options.ref}`);
     coreExports.debug(`blob ${args.join(' ')}`);
     let stdout = '';
@@ -30525,6 +30530,10 @@ async function runPull(options) {
     if (options.noDefaultPolicy) {
         args.push('--no-default-policy');
     }
+    // Add skip-cache flag
+    if (options.skipCache) {
+        args.push('--skip-cache');
+    }
     // Add ref and optional path
     args.push(options.ref);
     if (options.path && options.path !== '.') {
@@ -30556,6 +30565,10 @@ async function runVerify(options) {
     if (options.noDefaultPolicy) {
         args.push('--no-default-policy');
     }
+    // Add skip-cache flag
+    if (options.skipCache) {
+        args.push('--skip-cache');
+    }
     // Add ref
     args.push(options.ref);
     coreExports.info(`Verifying ${options.ref}`);
@@ -30563,6 +30576,20 @@ async function runVerify(options) {
     // exec.exec throws on non-zero exit codes with descriptive error
     await execExports.exec('blob', args);
     coreExports.info(`Successfully verified ${options.ref}`);
+}
+
+async function writeConfig(content) {
+    // Use XDG_CONFIG_HOME if set, otherwise ~/.config
+    const configHome = process.env.XDG_CONFIG_HOME || path__namespace.join(require$$0__namespace.homedir(), '.config');
+    const configDir = path__namespace.join(configHome, 'blob');
+    const configPath = path__namespace.join(configDir, 'config.yaml');
+    // Create directory if it doesn't exist
+    await fs__namespace.promises.mkdir(configDir, { recursive: true, mode: 0o700 });
+    // Write config file with restricted permissions
+    await fs__namespace.promises.writeFile(configPath, content, { mode: 0o600 });
+    // Ensure permissions are correct even if file already existed
+    await fs__namespace.promises.chmod(configPath, 0o600);
+    coreExports.info(`Wrote config to ${configPath}`);
 }
 
 function parseMultiline(input) {
@@ -30602,6 +30629,8 @@ async function run() {
         const policyInput = coreExports.getInput('policy');
         const policyRego = coreExports.getInput('policy-rego');
         const noDefaultPolicy = coreExports.getBooleanInput('no-default-policy');
+        const skipCache = coreExports.getBooleanInput('skip-cache');
+        const configInput = coreExports.getInput('config', { trimWhitespace: false });
         // Parse policy files (supports multiple)
         const policyFiles = parseMultiline(policyInput);
         // Validate required inputs for specific actions
@@ -30613,6 +30642,12 @@ async function run() {
         const { version } = await installBlobCLI(versionInput, verifyChecksum, githubToken);
         coreExports.setOutput('version', version);
         coreExports.endGroup();
+        // Write config file if provided
+        if (configInput) {
+            coreExports.startGroup('Writing config file');
+            await writeConfig(configInput);
+            coreExports.endGroup();
+        }
         // Execute requested operation
         switch (action) {
             case 'push':
@@ -30633,7 +30668,8 @@ async function run() {
                     path,
                     policyFiles,
                     policyRego,
-                    noDefaultPolicy
+                    noDefaultPolicy,
+                    skipCache
                 });
                 coreExports.endGroup();
                 break;
@@ -30643,14 +30679,16 @@ async function run() {
                     ref,
                     policyFiles,
                     policyRego,
-                    noDefaultPolicy
+                    noDefaultPolicy,
+                    skipCache
                 });
                 coreExports.endGroup();
                 break;
             case 'inspect':
                 coreExports.startGroup('Inspecting archive');
                 await runInspectWithOutputs({
-                    ref
+                    ref,
+                    skipCache
                 });
                 coreExports.endGroup();
                 break;

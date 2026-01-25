@@ -5,6 +5,7 @@ import { runPush } from './operations/push'
 import { runPull } from './operations/pull'
 import { runVerify } from './operations/verify'
 import { runInspectWithOutputs } from './operations/inspect'
+import { writeConfig } from './utils/config'
 
 type ActionType = 'push' | 'pull' | 'verify' | 'inspect' | 'install-only'
 
@@ -49,6 +50,8 @@ export async function run(): Promise<void> {
     const policyInput = core.getInput('policy')
     const policyRego = core.getInput('policy-rego')
     const noDefaultPolicy = core.getBooleanInput('no-default-policy')
+    const skipCache = core.getBooleanInput('skip-cache')
+    const configInput = core.getInput('config', { trimWhitespace: false })
 
     // Parse policy files (supports multiple)
     const policyFiles = parseMultiline(policyInput)
@@ -63,6 +66,13 @@ export async function run(): Promise<void> {
     const { version } = await installBlobCLI(versionInput, verifyChecksum, githubToken)
     core.setOutput('version', version)
     core.endGroup()
+
+    // Write config file if provided
+    if (configInput) {
+      core.startGroup('Writing config file')
+      await writeConfig(configInput)
+      core.endGroup()
+    }
 
     // Execute requested operation
     switch (action) {
@@ -85,7 +95,8 @@ export async function run(): Promise<void> {
           path,
           policyFiles,
           policyRego,
-          noDefaultPolicy
+          noDefaultPolicy,
+          skipCache
         })
         core.endGroup()
         break
@@ -96,7 +107,8 @@ export async function run(): Promise<void> {
           ref,
           policyFiles,
           policyRego,
-          noDefaultPolicy
+          noDefaultPolicy,
+          skipCache
         })
         core.endGroup()
         break
@@ -104,7 +116,8 @@ export async function run(): Promise<void> {
       case 'inspect':
         core.startGroup('Inspecting archive')
         await runInspectWithOutputs({
-          ref
+          ref,
+          skipCache
         })
         core.endGroup()
         break

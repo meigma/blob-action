@@ -51,6 +51,13 @@ inputs:
     description: 'Skip policies from config file'
     required: false
     default: 'false'
+  skip-cache:
+    description: 'Bypass registry caches for this operation'
+    required: false
+    default: 'false'
+  config:
+    description: 'Blob CLI configuration file contents (YAML format)'
+    required: false
 
 outputs:
   digest:
