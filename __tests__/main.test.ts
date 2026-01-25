@@ -129,7 +129,8 @@ describe('main', () => {
       path: './extracted',
       policyFiles: ['policy.yaml', 'policy2.yaml'],
       policyRego: 'custom.rego',
-      noDefaultPolicy: false
+      noDefaultPolicy: false,
+      skipCache: false
     })
   })
 
@@ -151,7 +152,8 @@ describe('main', () => {
       ref: 'ghcr.io/org/repo:latest',
       policyFiles: ['policy.yaml'],
       policyRego: '',
-      noDefaultPolicy: false
+      noDefaultPolicy: false,
+      skipCache: false
     })
   })
 
@@ -169,7 +171,8 @@ describe('main', () => {
     await run()
 
     expect(runInspectWithOutputs).toHaveBeenCalledWith({
-      ref: 'ghcr.io/org/repo:latest'
+      ref: 'ghcr.io/org/repo:latest',
+      skipCache: false
     })
   })
 

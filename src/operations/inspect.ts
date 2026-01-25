@@ -3,6 +3,7 @@ import * as exec from '@actions/exec'
 
 export interface InspectOptions {
   ref: string
+  skipCache?: boolean
 }
 
 export interface InspectResult {
@@ -24,7 +25,14 @@ interface InspectOutput {
  * Inspect a blob archive and return metadata
  */
 export async function runInspect(options: InspectOptions): Promise<InspectResult> {
-  const args = ['inspect', '--output', 'json', options.ref]
+  const args = ['inspect', '--output', 'json']
+
+  // Add skip-cache flag
+  if (options.skipCache) {
+    args.push('--skip-cache')
+  }
+
+  args.push(options.ref)
 
   core.info(`Inspecting ${options.ref}`)
   core.debug(`blob ${args.join(' ')}`)

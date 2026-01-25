@@ -6,6 +6,7 @@ export interface VerifyOptions {
   policyFiles: string[]
   policyRego?: string
   noDefaultPolicy: boolean
+  skipCache: boolean
 }
 
 /**
@@ -29,6 +30,11 @@ export async function runVerify(options: VerifyOptions): Promise<void> {
   // Add no-default-policy flag
   if (options.noDefaultPolicy) {
     args.push('--no-default-policy')
+  }
+
+  // Add skip-cache flag
+  if (options.skipCache) {
+    args.push('--skip-cache')
   }
 
   // Add ref
